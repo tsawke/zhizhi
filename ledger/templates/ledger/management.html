@@ -1,0 +1,14 @@
+{% extends "ledger/base.html" %}{% block page_title %}超级管理{% endblock %}{% block content %}
+<header class="section-head"><h1>超级管理</h1><p>配置计分期、规则、管理员权限及导出。</p></header>{% include "ledger/workbench_nav.html" %}
+<section class="panel"><div class="panel-head"><h2>学期与结算</h2><a href="{% url 'new_term' %}" class="button primary small">新建学期</a></div>
+{% for term in terms %}<details><summary>{{ term }} · {% if term.locked %}已结算{% else %}未锁定{% endif %}</summary><p>{{ term.start }} 至 {{ term.end }} · 补交截止 {{ term.cutoff }}</p>
+<div class="actions"><a href="{% url 'calendar' term.pk %}" class="button secondary small">统计日历</a>{% if not term.locked %}<a href="{% url 'edit_term' term.pk %}" class="button secondary small">调整截止</a>{% endif %}</div>
+<form method="post" class="fields" action="{% url 'settle' term.pk %}">{% csrf_token %}<label for="why{{ term.pk }}">操作原因</label><input id="why{{ term.pk }}" name="reason" required maxlength="300">
+<button name="action" class="button secondary small" value="{% if term.locked %}open{% else %}close{% endif %}">{% if term.locked %}重新开启更正{% else %}生成结算快照并锁定{% endif %}</button></form></details>
+{% empty %}<p class="muted">请创建当前学期，并配置统计日历。</p>{% endfor %}</section>
+<section class="panel"><div class="panel-head"><h2>规则版本</h2><a href="{% url 'publish_policy' %}" class="button secondary small">增加新版本</a></div>
+<div class="line-list">{% for row in rules %}<div><span>{{ row.label }}</span><time>{{ row.effective }}</time></div>{% endfor %}</div></section>
+<section class="panel"><h2>名单、权限与导出</h2><div class="actions">
+<a href="{% url 'invitations' %}" class="button secondary">注册邀请</a><a href="{% url 'roster' %}" class="button secondary">导入核验名单</a><a href="{% url 'roles' %}" class="button secondary">账号权限</a><a href="{% url 'exports' %}" class="button secondary">导出统计</a></div></section>
+<section class="panel"><h2>近期操作</h2><div class="table-wrap"><table><thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>业务记录</th></tr></thead><tbody>{% for row in audit %}<tr><td>{{ row.created|date:"m-d H:i" }}</td><td>{{ row.actor.label|default:"系统" }}</td><td>{{ row.action }}</td><td>{{ row.object_key }}</td></tr>{% empty %}<tr><td colspan="4">暂无操作记录。</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

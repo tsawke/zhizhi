@@ -1,0 +1,45 @@
+{% load static %}<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>{% block page_title %}{{ title|default:"平台" }}{% endblock %} · 致知计划</title>
+<link rel="stylesheet" href="{% static 'ledger/site.css' %}">
+<script src="{% static 'ledger/site.js' %}" defer></script>
+</head>
+<body class="{% if user.is_authenticated %}signed-in{% else %}visitor{% endif %}">
+<a class="skip" href="#main">跳到主要内容</a>
+{% if user.is_authenticated %}
+<aside class="sidebar">
+  <a class="brand" href="{% url 'home' %}"><span class="mark" aria-hidden="true">知</span><span>致知计划<small>致仁书院</small></span></a>
+  <nav aria-label="参与者导航">
+    {% for item in primary_nav %}<a href="{{ item.url }}" {% if request.path == item.url %}aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+    <a href="{% url 'rules' %}" {% if request.resolver_match.url_name == 'rules' %}aria-current="page"{% endif %}>完整规则</a>
+    <a href="{% url 'changelog' %}" {% if request.resolver_match.url_name == 'changelog' %}aria-current="page"{% endif %}>版本日志</a>
+  </nav>
+  {% if user.role != "member" %}
+    <section class="staff-nav" aria-label="管理导航">
+      {% if admin_mode %}
+        <a href="{% url 'review' %}">审核工作台</a><a href="{% url 'identities' %}">身份核验</a><a href="{% url 'group_admin' %}">小组审核</a>
+        <a href="{% url 'invitations' %}" {% if request.resolver_match.url_name == 'invitations' %}aria-current="page"{% endif %}>注册邀请</a>
+        <a href="{% url 'roles' %}" {% if request.resolver_match.url_name == 'roles' %}aria-current="page"{% endif %}>账号权限</a>
+        {% if user.role == "manager" %}<a href="{% url 'management' %}">超级管理</a>{% endif %}
+      {% endif %}
+      <form method="post" action="{% url 'mode' %}">{% csrf_token %}<button class="plain" name="mode" value="{% if admin_mode %}participate{% else %}manage{% endif %}">{% if admin_mode %}切换至参与身份{% else %}切换至管理身份{% endif %}</button></form>
+    </section>
+  {% endif %}
+  <div class="sidebar-foot"><span>{{ user.label }}<small>{% if admin_mode %}{{ user.get_role_display }}{% else %}参与账号{% endif %}</small></span><form method="post" action="{% url 'signout' %}">{% csrf_token %}<button class="plain">退出</button></form></div>
+</aside>
+<header class="mobile-head"><a class="brand" href="{% url 'home' %}"><span class="mark" aria-hidden="true">知</span>致知计划</a>{% if admin_mode %}
+  {% if user.role == "manager" and request.resolver_match.url_name != "management" %}<a class="button secondary small" href="{% url 'management' %}">超级管理</a>
+  {% else %}<a class="button secondary small" href="{% url 'review' %}">审核工作台</a>{% endif %}
+{% endif %}</header>
+<nav class="mobile-nav" aria-label="参与者导航">{% for item in primary_nav %}<a href="{{ item.url }}" {% if request.path == item.url %}aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}</nav>
+{% endif %}
+<main id="main" class="{% if user.is_authenticated %}workspace{% else %}auth-stage{% endif %}">
+{% if user.is_authenticated and preview %}<p class="environment">验收环境 · 请使用模拟数据</p>{% endif %}
+{% if messages %}<div class="feedback" role="status">{% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+</body></html>

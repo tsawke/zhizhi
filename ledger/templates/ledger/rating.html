@@ -1,0 +1,11 @@
+{% if rating %}
+<div class="rating" aria-label="月度评分">
+  <div class="score"><strong>{{ rating.score }}</strong><span>月度评分 / 100</span></div>
+  <div class="rating-metrics">
+    <div><span>参与比例</span><progress value="{{ rating.r|floatformat:'2u' }}" max="100"></progress><b>{{ rating.r }}%</b></div>
+    <div><span>持续共学</span><progress value="{{ rating.w|floatformat:'2u' }}" max="100"></progress><b>{{ rating.w }}%</b></div>
+    <div><span>学习习惯</span><progress value="{{ rating.l|floatformat:'2u' }}" max="100"></progress><b>{{ rating.l }}%</b></div>
+    <div><span>共享成果</span><progress value="{{ rating.f }}" max="1"></progress><b>{% if rating.f %}已达成{% else %}未达成{% endif %}</b></div>
+  </div>
+</div>
+{% else %}<p class="subtle">暂无可评分数据</p>{% endif %}

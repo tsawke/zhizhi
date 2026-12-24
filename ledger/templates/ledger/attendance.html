@@ -1,0 +1,7 @@
+{% extends "ledger/base.html" %}{% block page_title %}签到登记{% endblock %}{% block content %}
+<header class="section-head"><h1>签到登记</h1><p>{{ item.title }} · {{ item.day }} · {{ item.code }}</p></header>
+<section class="panel form-panel"><p>{{ item.requirements|linebreaksbr }}</p>
+<form method="post" class="fields">{% csrf_token %}<label for="ids">合格参加人学号</label><textarea id="ids" name="identifiers" rows="7" required>{{ preview_data.raw }}</textarea><p class="muted">可从表格粘贴学号列。系统按活动日期核验在组资格。</p><button class="button secondary" name="action" value="preview">预览名单</button>
+{% if preview_data %}<dl><dt>待登记</dt><dd>{{ preview_data.eligible|join:"、"|default:"无" }}</dd><dt>未通过核验</dt><dd>{{ preview_data.errors|join:"、"|default:"无" }}</dd><dt>已有记录</dt><dd>{{ preview_data.known|join:"、"|default:"无" }}</dd></dl>
+{% if preview_data.eligible and not preview_data.errors %}<label class="check"><input type="checkbox" name="verified" value="yes">已核对名单，人员符合活动条件</label><button class="button primary" name="action" value="confirm">确认登记</button>{% endif %}{% endif %}</form>
+</section>{% endblock %}

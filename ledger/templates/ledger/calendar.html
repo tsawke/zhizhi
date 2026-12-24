@@ -1,0 +1,8 @@
+{% extends "ledger/base.html" %}{% block page_title %}统计日历{% endblock %}{% block content %}
+<header class="section-head"><a class="back" href="{% url 'management' %}">超级管理</a><h1>统计日历</h1><p>{{ term.name }}</p></header>
+<section class="panel form-panel"><p>以周一为一周起点。开放日用 1 至 7 表示周一至周日。</p>
+{% if not term.locked %}<form method="post" class="fields">{% csrf_token %}<label for="monday">周一日期</label><input id="monday" type="date" name="monday" required>
+<label for="weekdays">本周适用教学日</label><input id="weekdays" name="weekdays" value="1234567" pattern="[1-7]{0,7}" maxlength="7">
+<label for="reason">调整原因（已开始的周必填）</label><input id="reason" name="reason" maxlength="300"><button class="button primary">保存此周</button></form>{% endif %}</section>
+<section class="panel"><h2>已配置日期</h2><div class="line-list">{% for week in term.weeks.all %}<div><time>{{ week.monday }}</time><span>{{ week.weekdays|default:"无开放日" }}</span></div>{% empty %}<p class="muted">暂无已配置周。</p>{% endfor %}</div></section>
+{% endblock %}

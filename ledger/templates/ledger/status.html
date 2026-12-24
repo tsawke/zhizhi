@@ -1,0 +1,4 @@
+{% extends "ledger/base.html" %}{% block page_title %}申请进度{% endblock %}{% block content %}
+<section class="single-panel"><a class="back" href="{% url 'signin' %}">返回登录</a><h1>申请进度</h1>
+<form method="post" class="fields">{% csrf_token %}<label for="reference">申请编号</label><input id="reference" name="reference" maxlength="24" required><button class="button primary">查询</button></form>
+{% if result %}<p role="status">{{ result }}</p>{% endif %}</section>{% endblock %}

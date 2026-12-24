@@ -1,0 +1,39 @@
+{% extends "ledger/base.html" %}
+{% block page_title %}{% if staff_login %}管理员登录{% else %}登录{% endif %}{% endblock %}
+{% block content %}
+<div class="signin-layout">
+  <section class="signin-intro">
+    <div class="brand"><span class="mark" aria-hidden="true">知</span><span>致仁书院</span></div>
+    <h1>致知计划</h1>
+    <p class="lead">学习记录与积分平台</p>
+    <div class="intro-bottom"><span>学习小组</span><span>材料申报</span><span>积分账单</span></div>
+  </section>
+  <section class="signin-form">
+    {% if staff_login %}
+    <h2>管理员登录</h2>
+    <p class="muted">使用已获管理权限的账号和密码。</p>
+    {% else %}
+    <h2>登录</h2>
+    {% if preview %}<p class="muted">验收环境，请使用受邀的模拟账号。</p>{% else %}<p class="muted">使用已开通的学号和密码。</p>{% endif %}
+    {% endif %}
+    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{% if staff_login %}{% url 'staff_signin' %}{% else %}{% url 'signin' %}{% endif %}">
+      {% csrf_token %}
+      {% if not staff_login %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <label for="identifier">{% if staff_login %}账号{% else %}学号或 平台用户名{% endif %}</label><input id="identifier" name="identifier" value="{{ identifier }}" autocomplete="username" maxlength="30" required>
+      <label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+      <button class="button primary stretch">登录</button>
+    </form>
+    {% if staff_login %}
+    <div class="auth-links"><a href="{% url 'signin' %}">返回学号登录</a></div>
+    {% else %}
+    <p class="owner-entry"><a class="button secondary stretch" href="{% url 'staff_signin' %}">管理员登录</a></p>
+    <div class="auth-links">
+      {% if public_applications %}<a href="{% url 'apply' %}">申请开通</a>{% endif %}
+      <a href="{% url 'recover' %}">找回密码</a><a href="{% url 'privacy' %}">个人信息处理说明</a>
+    </div>
+    <p class="helptext registration-hint">首次注册，请打开管理员发来的注册链接。</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

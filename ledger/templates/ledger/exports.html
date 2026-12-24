@@ -1,0 +1,9 @@
+{% extends "ledger/base.html" %}{% block page_title %}导出统计{% endblock %}{% block content %}
+<header class="section-head"><a class="back" href="{% url 'management' %}">超级管理</a><h1>导出统计</h1></header>
+<section class="panel form-panel"><form method="post" class="fields">{% csrf_token %}
+<label for="kind">范围</label><select id="kind" name="kind"><option value="people">个人积分明细与分类汇总</option><option value="groups">小组成员、出席及月度评分</option></select>
+<label for="term">学期</label><select id="term" name="term" required><option value="">选择学期</option>{% for row in terms %}<option value="{{ row.pk }}">{{ row.name }}</option>{% endfor %}</select>
+<label for="group">小组</label><select id="group" name="group"><option value="">全部小组</option>{% for row in groups %}<option value="{{ row.pk }}">{{ row.term }} · {{ row.title }}</option>{% endfor %}</select>
+<label for="month">月份（选填）</label><input type="month" id="month" name="month">
+<label for="person">学号（个人积分导出选填）</label><input id="person" name="person" maxlength="30">
+<button class="button primary">导出 XLSX</button></form></section>{% endblock %}

@@ -1,0 +1,2 @@
+{% extends "ledger/base.html" %}{% block content %}<header class="section-head"><h1>{{ title }}</h1>{% if description %}<p>{{ description }}</p>{% endif %}</header>
+<section class="panel form-panel"><form method="post" class="fields">{% csrf_token %}{{ form.as_div }}<button class="button primary">{{ button|default:"保存" }}</button></form></section>{% endblock %}

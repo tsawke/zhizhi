@@ -1,0 +1,21 @@
+{% extends "ledger/base.html" %}{% block page_title %}受邀注册{% endblock %}{% block content %}
+<section class="single-panel registration" data-registration-entry>
+  <a class="back" href="{% url 'signin' %}">返回登录</a>
+  <h1>受邀注册</h1>
+  {% if form %}
+  <p>你受邀成为<strong>{{ role }}</strong>。注册后自动登录。</p>
+  <form method="post" class="fields join-form">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit" class="button primary">注册账号</button>
+  </form>
+  <a href="{% url 'privacy' %}">个人信息处理说明</a>
+  {% elif limited %}
+  <p role="alert">提交过于频繁，请稍后重新打开原注册链接。</p>
+  {% elif error %}
+  <p class="form-error" role="alert">{{ error }}</p>
+  <p>已注册的用户可以直接登录。如果还没有账号，请联系管理员重新发送注册链接。</p>
+  {% else %}
+  <p>请打开管理员发来的完整注册链接。还没收到链接，请联系管理员。</p>
+  {% endif %}
+</section>{% endblock %}

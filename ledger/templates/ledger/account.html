@@ -1,0 +1,17 @@
+{% extends "ledger/base.html" %}{% block page_title %}我的{% endblock %}{% block content %}
+<header class="section-head with-actions"><div><h1>我的账单</h1><p>{{ user.label }} · {{ user.username }}</p></div>{% if terms %}<form class="inline" method="get"><label for="term">学期</label><select id="term" name="term">{% for row in terms %}<option value="{{ row.pk }}" {% if row.pk == term.pk %}selected{% endif %}>{{ row }}</option>{% endfor %}</select><button class="button secondary small">查看</button></form>{% endif %}</header>
+<section class="panel points"><div class="point-grid"><div><span>学期总分</span><b>{{ total }}</b></div><div><span>A · 学习</span><b>{{ subtotal.A }}</b></div><div><span>B · 贡献</span><b>{{ subtotal.B }}</b></div><div><span>C · 生活</span><b>{{ subtotal.C }}</b></div></div><p class="muted">学年累计 {{ year_total }} 分{% if term.locked %} · 本学期已结算{% endif %}</p></section>
+<section class="panel"><h2>积分明细</h2>
+<div class="table-wrap"><table><thead><tr><th>完成日期</th><th>记录</th><th>类别</th><th>入账 / 应得</th><th>核算说明</th></tr></thead><tbody>
+{% for row in awards %}<tr><td>{{ row.claim.day|date:"n月j日" }}</td><td><a href="{% url 'claim' row.claim.pk %}">{{ row.claim.title }}</a></td><td>{{ row.category }}</td><td><strong>{{ row.actual }}</strong> / {{ row.expected }}</td><td>{{ row.explanation|default:"按规则入账" }} · {{ row.policy.label }}</td></tr>{% empty %}<tr><td colspan="5">暂无已入账积分。</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="panel"><h2>申报进度</h2><div class="line-list">{% for item in claims %}<a href="{% url 'claim' item.pk %}"><span>{{ item.title }}</span><span class="tag">{{ item.get_state_display }}</span></a>{% empty %}<p class="muted">暂无待处理申报或草稿。</p>{% endfor %}</div></section>
+<section class="panel"><div class="panel-head"><h2>站内通知</h2>{% if notices %}<form method="post" action="{% url 'read_all' %}">{% csrf_token %}<button class="plain">全部标记已读</button></form>{% endif %}</div>
+<div class="line-list">{% for note in notices %}<a href="{{ note.url|default:'/account/' }}"><span>{% if not note.read %}<span class="tag">未读</span> {% endif %}{{ note.title }}</span><time>{{ note.created|date:"n月j日" }}</time></a>{% empty %}<p class="muted">暂无通知。</p>{% endfor %}</div></section>
+<section class="panel"><h2>账号设置</h2><div class="actions">
+  <a class="button secondary" href="{% url 'rules' %}">完整规则</a><a class="button secondary" href="{% url 'profile' %}">编辑专业</a><a class="button secondary" href="{% url 'password' %}">修改密码</a>
+  <a class="button secondary" href="{% url 'changelog' %}">版本日志</a>
+  {% if user.role != 'member' %}<form method="post" action="{% url 'mode' %}">{% csrf_token %}<button class="button secondary" name="mode" value="{% if admin_mode %}participate{% else %}manage{% endif %}">{% if admin_mode %}切换至参与身份{% else %}切换至管理身份{% endif %}</button></form>{% endif %}
+  <form method="post" action="{% url 'signout' %}">{% csrf_token %}<button class="button secondary">退出登录</button></form>
+</div>
+</section>{% endblock %}

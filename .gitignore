@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+work/
+.venv/
+.impeccable/
+
+# Local configuration and private data
+/deploy/
+*.log
+/致知计划积分平台使用教程.pdf

@@ -1,0 +1,36 @@
+{% extends "ledger/base.html" %}{% block page_title %}{{ group.title }}{% endblock %}{% block content %}
+<header class="section-head with-actions"><div><a class="back" href="{% url 'groups' %}">全部小组</a><h1>{{ group.title }}</h1><p>{{ group.topic }} · {{ count }} 人 · {{ group.get_state_display }}</p></div>{% if group.recruiting %}<span class="tag">招募中</span>{% endif %}</header>
+{% if own or lead %}{% if group.description %}<p class="muted">{{ group.description }}</p>{% endif %}{% endif %}
+{% if active %}<section class="panel focus"><div class="panel-head"><h2>月度小组评分</h2>
+<form class="inline" method="get"><label for="month">月份</label><input id="month" type="month" name="month" value="{{ month|date:'Y-m' }}"><button class="button secondary small">查询</button></form></div>
+{% include "ledger/rating.html" %}{% if own %}<p>当前成员本学期个人积分合计 <strong>{{ combined }}</strong> 分</p>{% endif %}</section>{% endif %}
+{% if own or lead %}<section class="panel"><h2>{% if active %}小组成员{% else %}候选成员{% endif %}</h2><div class="table-wrap"><table>
+<thead><tr><th>姓名</th><th>职务</th><th>状态</th>{% if lead and active %}<th>总积分</th><th>共学出席</th><th>提交数</th>{% endif %}</tr></thead>
+<tbody>{% for row in roster %}<tr><td>{{ row.user.label }}</td><td>{{ row.role }}</td><td>{% if row.paused %}暂停{% elif active %}在组{% else %}已确认组队{% endif %}</td>
+{% if lead and active %}<td>{{ row.total }}</td><td>{{ row.attendance }}</td><td>{{ row.submissions }}</td>{% endif %}</tr>{% endfor %}</tbody>
+</table></div></section>{% endif %}
+{% if own %}<section class="panel"><h2>共学记录与公告</h2><div class="line-list">{% for item in sessions %}<a href="{% url 'claim' item.pk %}"><span>{{ item.title }}</span><time>{{ item.day|date:"n月j日" }}</time></a>{% empty %}<p class="muted">暂无已确认共学。</p>{% endfor %}</div>
+{% for post in announcements %}<div class="announcement"><strong>{{ post.title }}</strong><p>{{ post.content|linebreaksbr }}</p><time>{{ post.created|date:"n月j日" }}</time></div>{% endfor %}
+{% if regular_weeks %}<details><summary>常规共学周</summary>{% for row in regular_weeks %}<p>{{ row.week.monday }} · {% if row.approved %}{% if row.enabled %}已批准{% else %}已取消{% endif %}{% else %}尚未启用{% endif %}{% if row.requested_enabled is not None %} · 调整待审核{% endif %}</p>{% endfor %}</details>{% endif %}
+</section>{% endif %}
+{% if reports %}<section class="panel prose"><h2>{% if own %}小组月报{% else %}共享成果{% endif %}</h2>
+{% for report in reports %}<article class="announcement"><h3>{{ report.month|date:"Y年n月" }}</h3>
+{% if own %}<p>{{ report.body|linebreaksbr }}</p>{% endif %}
+{% if own or report.permission and report.accepted %}{% if report.result %}<p>{{ report.result|linebreaksbr }} · {{ report.result_author }}</p>{% endif %}{% if report.url %}<a href="{{ report.url }}" target="_blank" rel="noopener noreferrer">查看成果</a>{% endif %}{% endif %}
+{% if own %}<p class="muted">{% if report.accepted %}已核准{% else %}待审核或待补充{% endif %}{% if report.note %} · {{ report.note }}{% endif %}</p>{% endif %}</article>{% endfor %}
+</section>{% endif %}
+{% if pending %}<section class="panel"><h2>待办组务</h2>{% for item in pending %}<article class="action-row"><div><strong>{{ item.get_kind_display }} · {{ item.person.label }}</strong><p>{{ item.reason }}</p></div><form method="post" action="{% url 'group_request' item.pk %}" class="actions">{% csrf_token %}<button class="button primary small" name="action" value="approve">同意</button><button class="button secondary small" name="action" value="decline">关闭</button></form></article>{% endfor %}</section>{% endif %}
+{% if own or lead or group.recruiting and not candidacy and group.state != 'pending' %}
+<section class="panel form-panel"><h2>组务</h2>
+{% if group.recruiting and not own and not candidacy and group.state != 'pending' %}<form method="post" class="fields" action="{% url 'group_intent' group.pk %}">{% csrf_token %}<label for="apply_reason">入组或换组说明</label><input id="apply_reason" name="reason" maxlength="300"><button class="button primary" name="action" value="apply">{% if own_term %}申请换入本组{% else %}申请加入{% endif %}</button></form>{% endif %}
+{% if lead and not active and group.state == 'draft' %}<form method="post" class="fields" action="{% url 'group_intent' group.pk %}">{% csrf_token %}<label for="found_reason">成立说明（少于 4 人或多于 8 人须填写）</label><input id="found_reason" name="reason" maxlength="300"><button class="button primary" name="action" value="constitute">提交小组成立审核</button></form>{% endif %}
+{% if own %}<form method="post" class="fields" action="{% url 'group_intent' group.pk %}">{% csrf_token %}<label for="pause_reason">参与状态变动说明</label><input id="pause_reason" name="reason" maxlength="300"><button class="button secondary" name="action" value="{% if paused %}resume{% else %}pause{% endif %}">{% if paused %}申请恢复{% else %}申请暂停{% endif %}</button></form>{% endif %}
+{% if lead and active %}<details><summary>联络备份与组长交接</summary><form method="post" class="fields" action="{% url 'group_intent' group.pk %}">{% csrf_token %}
+<label for="group-recipient">接任成员学号</label><input id="group-recipient" name="recipient" maxlength="30" required><div class="actions"><button name="action" value="delegate" class="button secondary">指定联络备份</button><button name="action" value="transfer" class="button secondary">发起组长交接</button></div></form></details>{% endif %}
+</section>{% endif %}
+{% if manage %}<section class="panel form-panel"><h2>公告、常规周与月报</h2>
+<details><summary>发布公告</summary><form method="post" class="fields" action="{% url 'group_content' group.pk 'announcement' %}">{% csrf_token %}{{ announcement_form.as_div }}<button class="button primary">发布公告</button></form></details>
+<details><summary>申请调整常规周</summary><form method="post" class="fields" action="{% url 'group_content' group.pk 'week' %}">{% csrf_token %}<label for="week">周一日期</label><select id="week" name="week" required><option value="">选择统计周</option>{% for row in weeks %}<option value="{{ row.pk }}">{{ row.monday }} · 开放日 {{ row.weekdays }}</option>{% endfor %}</select>
+<label for="week_reason">调整说明</label><input id="week_reason" name="reason" maxlength="300"><div class="actions"><button class="button primary" name="action" value="enable">申请设为常规周</button><button class="button secondary" name="action" value="disable">申请取消</button></div></form></details>
+<details><summary>提交月报</summary><form method="post" class="fields" action="{% url 'group_content' group.pk 'report' %}">{% csrf_token %}{{ report_form.as_div }}<button class="button primary">提交月报</button></form></details></section>{% endif %}
+{% endblock %}

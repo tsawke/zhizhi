@@ -1,0 +1,10 @@
+{% extends "ledger/base.html" %}{% block page_title %}小组{% endblock %}{% block content %}
+<header class="section-head with-actions"><div><h1>学习小组</h1>{% if term %}<p>{{ term.name }} · {{ month|date:"n月" }}评分</p>{% endif %}</div>{% if own %}<a class="button primary" href="{% url 'group' own.group_id %}">进入我的小组</a>{% endif %}</header>
+<section class="panel"><h2>已成立小组</h2><div class="table-wrap"><table>
+<thead><tr><th>小组</th><th>学习主题</th><th>人数</th><th>招募状态</th><th>月度评分</th></tr></thead><tbody>
+{% for row in public %}<tr><td><a href="{% url 'group' row.group.pk %}">{{ row.group.title }}</a></td><td>{{ row.group.topic }}</td><td>{{ row.count }}</td><td>{% if row.group.recruiting %}招募中{% else %}暂不招募{% endif %}</td><td>{% if row.rating %}{{ row.rating.score }}{% else %}暂无可评分数据{% endif %}</td></tr>{% empty %}<tr><td colspan="5">暂无已成立小组。</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% if drafts %}<section class="panel"><h2>正在组队</h2><div class="line-list">{% for item in drafts %}<a href="{% url 'group' item.pk %}"><span>{{ item.title }} · {{ item.topic }}</span><span class="tag">{{ item.get_state_display }}</span></a>{% endfor %}</div></section>{% endif %}
+{% if personal_requests %}<section class="panel"><h2>我的组务申请</h2><div class="line-list">{% for row in personal_requests %}<a href="{% url 'group' row.target_id %}"><span>{{ row.get_kind_display }} · {{ row.target }}</span><span>{{ row.get_state_display }}</span></a>{% endfor %}</div></section>{% endif %}
+{% if form %}<section class="panel form-panel"><h2>创建小组</h2><p class="muted">完成成员确认后，由组长提交成立审核。</p><form method="post" class="fields">{% csrf_token %}{{ form.as_div }}<button class="button primary">创建小组草稿</button></form></section>{% endif %}
+{% endblock %}

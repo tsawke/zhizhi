@@ -1,0 +1,58 @@
+{% extends "ledger/base.html" %}{% block page_title %}注册邀请{% endblock %}{% block content %}
+<header class="section-head">
+  <a class="back" href="{% url 'review' %}">审核工作台</a>
+  <h1>注册邀请</h1><p>对方打开链接，填资料、设密码就能注册。每条链接 7 天内可用一次。</p>
+</header>
+{% include "ledger/workbench_nav.html" %}
+{% if links %}
+<section class="panel focus">
+  <h2>本次生成的链接</h2>
+  <p>本次邀请的是<strong>{{ links.0.0.get_role_display }}</strong>。请在离开本页前复制链接，每人私发一条。</p>
+  <div class="line-list">
+  {% for invite, link in links %}
+    <div class="registration-link">
+      <a class="reference" href="{{ link }}">{{ link }}</a>
+      <button type="button" class="button secondary" data-copy-registration hidden>复制注册链接</button>
+      <span role="status" class="helptext"></span>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+<section class="panel form-panel">
+  <h2>生成注册邀请</h2>
+  <form class="fields" method="post">
+    {% csrf_token %}
+    {% if role_choices %}
+    <label for="invite-role">账号类型</label>
+    <select id="invite-role" name="role">{% for value, label in role_choices %}
+      <option value="{{ value }}"{% if value == selected_role %} selected{% endif %}>{{ label }}</option>
+    {% endfor %}</select>
+    {% if user.username == user.SITE_OWNER_USERNAME %}<p class="helptext">超级管理员注册成功后占用一个空席，最多五席。</p>{% endif %}
+    {% else %}<p>邀请类型为普通用户。</p>{% endif %}
+    <label for="count">链接数量</label>
+    <input type="number" min="1" max="10" id="count" name="count" value="1" required>
+    <button class="button primary" name="action" value="create">生成邀请链接</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>近期邀请</h2>
+  <div class="line-list invitation-history">
+    {% for invite in invites %}
+    <div>
+      <div>
+        <strong>{{ invite.get_role_display }}</strong>
+        <span class="muted">{{ invite.status }}</span>
+        <small>编号 {{ invite.reference|slice:":8" }}</small>
+        <small>{{ invite.expires|date:"Y-m-d H:i" }} 到期</small>
+      </div>
+      {% if invite.status == '可用' %}
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="invite" value="{{ invite.pk }}">
+        <button class="button secondary small" name="action" value="revoke" aria-label="撤销邀请 {{ invite.reference|slice:':8' }}">撤销</button>
+      </form>
+      {% endif %}
+    </div>
+    {% empty %}<p class="muted">暂无注册邀请。</p>{% endfor %}
+  </div>
+</section>{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "ledger/base.html" %}{% block page_title %}首页{% endblock %}{% block content %}
+<header class="section-head with-actions"><div><h1>学习总览</h1><p>{{ today|date:"Y年n月j日" }}{% if term %} · {{ term.name }}{% endif %}</p></div><a class="button primary" href="{% url 'submit' %}">提交材料</a></header>
+<div class="dashboard">
+<section class="panel focus">
+  <div class="panel-head"><div><p class="muted">{{ month|date:"n月" }}小组记录</p><h2>{% if group %}{{ group.title }}{% else %}加入主学习小组{% endif %}</h2></div><a class="text-link" href="{% if group %}{% url 'group' group.pk %}{% else %}{% url 'groups' %}{% endif %}">查看小组</a></div>
+  {% if group %}{% include "ledger/rating.html" %}{% else %}<p>正式入组后即可申报个人积分并查看共学。你可以申请加入现有小组，也可以创建小组。</p>{% endif %}
+  {% if sessions %}<h3>最近共学</h3><div class="line-list">{% for item in sessions %}<a href="{% url 'claim' item.pk %}"><span>{{ item.title }}</span><time>{{ item.day|date:"n月j日" }}</time></a>{% endfor %}</div>{% endif %}
+</section>
+<section class="panel overview"><div class="panel-head"><h2>小组动态</h2></div>
+{% for post in announcements %}<div class="announcement"><strong>{{ post.title }}</strong><p>{{ post.content|linebreaksbr }}</p><time>{{ post.created|date:"n月j日" }}</time></div>{% empty %}<p class="muted">暂无组内公告。</p>{% endfor %}
+{% if drafts or notices %}<div class="line-list">{% if drafts %}<a href="{% url 'account' %}"><span>待补充或未提交的材料</span><b>{{ drafts }} 项</b></a>{% endif %}{% for note in notices %}<a href="{{ note.url|default:'/account/' }}"><span>{{ note.title }}</span><time>{{ note.created|date:"n月j日" }}</time></a>{% endfor %}</div>{% endif %}
+</section>
+<section class="panel points"><div class="panel-head"><h2>我的学期积分</h2><a class="text-link" href="{% url 'account' %}">查看账单</a></div>
+<div class="point-grid"><div><span>总积分</span><b>{{ total }}</b></div><div><span>A · 学习</span><b>{{ subtotal.A }}</b></div><div><span>B · 贡献</span><b>{{ subtotal.B }}</b></div><div><span>C · 生活</span><b>{{ subtotal.C }}</b></div></div>
+</section></div>
+<nav class="below" aria-label="其他入口"><a href="{% url 'rules' %}">完整规则</a><a href="{% url 'privacy' %}">个人信息处理说明</a></nav>
+{% endblock %}

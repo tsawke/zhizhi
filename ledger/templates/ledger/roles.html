@@ -1,0 +1,78 @@
+{% extends "ledger/base.html" %}
+{% block page_title %}账号权限{% endblock %}
+{% block content %}
+<header class="section-head">
+  <a class="back" href="{% url 'review' %}">审核工作台</a>
+  <h1>账号权限</h1>
+</header>
+{% include "ledger/workbench_nav.html" %}
+{% if setup_link %}
+<section class="panel focus">
+  <h2>{{ setup_person.label }}的设密链接</h2>
+  <p>请把完整链接私发给本人。链接 24 小时内可使用一次。</p>
+  <a class="reference" href="{{ setup_link }}">{{ setup_link }}</a>
+</section>
+{% endif %}
+<section class="panel">
+  <h2>查找账号</h2>
+  <form class="fields" method="get">
+    <label for="account-search">姓名、学号或登录账号</label>
+    <input type="search" id="account-search" name="q" value="{{ query }}" maxlength="80">
+    <button class="button secondary">查询</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>{% if query %}查询结果{% else %}可管理账号{% endif %}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>姓名</th><th>学号或账号</th><th>角色与登录权限</th></tr></thead>
+      <tbody>
+      {% for account in accounts %}
+        <tr>
+          <td>{{ account.label }}</td>
+          <td>{{ account.username }}</td>
+          <td>
+            <form class="actions" method="post">
+              {% csrf_token %}
+              <input type="hidden" name="identifier" value="{{ account.username }}">
+              <input type="hidden" name="q" value="{{ query }}">
+              {% if role_choices|length > 1 %}
+              <select name="role" aria-label="{{ account.label }}的角色">
+                {% for role, label in role_choices %}
+                <option value="{{ role }}"{% if account.role == role %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              {% else %}
+              <span>{{ account.get_role_display }}</span>
+              <input type="hidden" name="role" value="{{ account.role }}">
+              {% endif %}
+              <select name="is_active" aria-label="{{ account.label }}的登录权限">
+                <option value="yes"{% if account.is_active %} selected{% endif %}>允许登录</option>
+                <option value="no"{% if not account.is_active %} selected{% endif %}>停用</option>
+              </select>
+              <button class="button secondary small" name="action" value="save">保存</button>
+              {% if account.is_active and not account.has_usable_password %}
+              <button class="button secondary small" name="action" value="setup">生成设密链接</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">没有符合条件的账号。</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if more_accounts %}<p class="muted">仅显示前 50 个账号，可按姓名或学号继续查询。</p>{% endif %}
+</section>
+{% if seats %}
+<section class="panel">
+  <h2>超级管理员席位</h2>
+  <div class="line-list">
+    {% for seat in seats %}
+    <div><span>第 {{ seat.number }} 席</span><b>{% if seat.holder %}{{ seat.holder.label }}（{{ seat.holder.username }}）{% else %}空席{% endif %}</b></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "ledger/base.html" %}{% block page_title %}活动{% endblock %}{% block content %}
+<header class="section-head with-actions"><div><h1>活动</h1>{% if term %}<p>{{ term.name }}</p>{% endif %}</div>{% if admin_mode %}<a class="button primary" href="{% url 'new_activity' %}">创建统一活动</a>{% endif %}</header>
+<section class="panel"><h2>统一活动</h2><div class="activity-list">
+{% for item, status in rows %}<article>
+<div class="date-stamp"><span>{{ item.day|date:"n月" }}</span><strong>{{ item.day|date:"j" }}</strong></div>
+<div><h3>{{ item.title }}</h3><p>{{ item.requirements|linebreaksbr }}</p><span class="muted">{{ item.code }} · {{ item.category }} 类 {{ item.points }} 分</span></div>
+<div class="actions">{% if status %}<a class="tag" href="{% url 'claim' status.pk %}">{{ status.get_state_display }}</a>{% else %}<span class="tag">暂无个人登记</span>{% endif %}{% if admin_mode %}<a class="button secondary small" href="{% url 'attendance' item.pk %}">签到登记</a>{% endif %}</div>
+</article>{% empty %}<p class="muted">当前学期暂无统一活动。</p>{% endfor %}</div>
+</section>
+<section class="panel"><h2>本组共学</h2><div class="line-list">{% for item in sessions %}<a href="{% url 'claim' item.pk %}"><span>{{ item.title }}</span><time>{{ item.day|date:"n月j日" }}</time></a>{% empty %}<p class="muted">暂无已确认的共学记录。</p>{% endfor %}</div></section>
+{% endblock %}

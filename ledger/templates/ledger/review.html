@@ -1,0 +1,11 @@
+{% extends "ledger/base.html" %}{% block page_title %}审核工作台{% endblock %}{% block content %}
+<header class="section-head with-actions"><div><h1>审核工作台</h1><p>查看待审、待复核和待确认的记录。</p></div><a href="{% url 'new_activity' %}" class="button secondary">创建统一活动</a></header>
+{% include "ledger/workbench_nav.html" %}
+<section class="panel"><h2>可处理的申报</h2><div class="table-wrap"><table><thead><tr><th>记录</th><th>提交人 / 小组</th><th>任务</th><th>完成日期</th><th>状态</th><th>操作</th></tr></thead><tbody>
+{% for item in items %}<tr><td>{{ item.title }}</td><td>{{ item.owner.label }}{% if item.group %} · {{ item.group.title }}{% endif %}</td><td>{{ item.get_task_display }}</td><td>{{ item.day }}</td><td><span class="tag">{{ item.get_state_display }}</span></td><td>{% if item.assigned_id or item.state == 'recompute' or user.role == 'manager' %}<a href="{% url 'claim' item.pk %}">查看</a>{% else %}<form method="post" action="{% url 'review_action' item.pk %}">{% csrf_token %}<button class="button secondary small" name="action" value="claim">认领</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6">当前没有可由你处理的记录。</td></tr>{% endfor %}</tbody></table></div></section>
+{% if user.role == 'manager' %}<section class="panel"><h2>更正与独立复核</h2>{% for row in corrections %}<details><summary>{{ row.claim.title }} · {{ row.person.label }}</summary><p>{{ row.reason }}</p><p><a href="{% url 'claim' row.claim_id %}">查看原记录</a></p>
+<form method="post" action="{% url 'resolve_correction' row.pk %}" class="fields">{% csrf_token %}
+<label for="c{{ row.pk }}">处理说明</label><textarea id="c{{ row.pk }}" name="note" maxlength="400" rows="2" required></textarea><div class="actions"><button class="button primary small" name="action" value="retain">保留原结论</button>
+{% if row.claim.state == 'credited' %}<button class="button secondary small" name="action" value="void">撤销并重算</button>{% if row.claim.task == 'group' %}<button class="button secondary small" name="action" value="replace">替换指定共学</button>{% endif %}{% elif row.claim.state == 'closed' %}<button class="button secondary small" name="action" value="reopen">开启重新审核</button>{% endif %}</div></form></details>
+{% empty %}<p class="muted">当前没有可由你处理的更正。</p>{% endfor %}</section>{% endif %}{% endblock %}

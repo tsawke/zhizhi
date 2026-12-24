@@ -1,0 +1,39 @@
+{% extends "ledger/base.html" %}{% block page_title %}{{ item.title }}{% endblock %}{% block content %}
+<header class="section-head with-actions"><div><h1>{{ item.title }}</h1><p>{{ item.get_task_display }} · {{ item.day|date:"Y年n月j日" }}</p></div><span class="tag">{{ item.get_state_display }}</span></header>
+<section class="panel prose"><h2>申报内容</h2>
+{% if item.minutes %}<p>有效时长 {{ item.minutes }} 分钟</p>{% endif %}
+{% if item.event_code or item.place %}<p>场次 {{ item.event_code }}　{{ item.place }}</p>{% endif %}
+{% if item.representative %}<p>指定团队计分共学</p>{% endif %}
+{% if item.body %}<p>{{ item.body|linebreaksbr }}</p>{% endif %}
+{% if authorized and item.url %}<p><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">打开证明链接</a></p>{% endif %}
+{% if authorized %}{% for attachment in item.attachments.all %}<p>{% if attachment.cleared %}{{ attachment.name }} · 已清理{% else %}<a href="{% url 'download' attachment.pk %}">下载 {{ attachment.name }}</a>{% endif %}</p>{% endfor %}{% endif %}
+{% if private and item.decision %}<p class="subtle">处理说明 · {{ item.decision }}</p>{% endif %}
+{% if private and admin_mode and item.submitted %}<details><summary>原始申报</summary><dl><dt>主题</dt><dd>{{ item.submitted.title }}</dd><dt>时长</dt><dd>{{ item.submitted.minutes }} 分钟</dd><dt>任务</dt><dd>{{ item.submitted.task }}</dd></dl></details>{% endif %}
+</section>
+{% if awards %}<section class="panel"><h2>入账结果</h2><div class="line-list">{% for award in awards %}<div><span>{% if admin_mode %}{{ award.person.label }} · {% endif %}{{ award.category }} 类 · {{ award.explanation|default:"按规则入账" }}</span><b>{{ award.actual }} / {{ award.expected }} 分</b></div>{% endfor %}</div></section>{% endif %}
+{% if item.owner_id == user.pk %}
+  {% if not item.activity_id and item.state == 'draft' or not item.activity_id and item.state == 'returned' %}<p><a class="button primary" href="{% url 'edit_claim' item.pk %}">编辑申报</a></p>{% endif %}
+  {% if item.state == 'open' and not item.assigned_id and not item.activity_id or item.state == 'draft' or item.state == 'returned' %}
+  <form method="post" action="{% url 'withdraw' item.pk %}" class="actions">{% csrf_token %}{% if item.state == 'open' %}<button class="button secondary" name="action" value="edit">撤回修改</button>{% endif %}<button class="button secondary" name="action" value="void">撤销申报</button></form>
+  {% endif %}
+{% endif %}
+{% if item.state == 'credited' or item.state == 'closed' %}<section class="panel form-panel"><h2>申请更正或复核</h2>
+<form method="post" class="fields" action="{% url 'request_correction' item.pk %}">{% csrf_token %}<label for="correction">具体问题</label><textarea id="correction" name="reason" rows="3" maxlength="500" required></textarea><button class="button secondary">提交申请</button></form>
+{% if history %}<div class="line-list">{% for row in history %}<div><span>{{ row.reason }}</span><span>{{ row.result|default:"处理中" }}</span></div>{% endfor %}</div>{% endif %}</section>{% endif %}
+{% if reviewing %}
+<section class="panel form-panel"><h2>处理审核</h2>
+{% if item.state == 'recompute' %}<p>以下为确认后会变化的账单。</p>{% for change in plan %}<p>记录 #{{ change.claim }} · {{ change.before }} → {{ change.after }} 分</p>{% endfor %}{% endif %}
+<form method="post" class="fields" action="{% url 'review_action' item.pk %}">{% csrf_token %}
+{% if item.state == 'open' or item.state == 'second' %}
+  {% if item.assigned_id == user.pk %}
+    <div><label for="minutes">核定分钟</label><input id="minutes" name="minutes" value="{{ item.minutes }}" min="0" max="1440" type="number"></div>
+    {% if item.representative %}<label class="check"><input type="checkbox" name="individual_only" value="yes"> 若本周已有指定场次，本场只计个人积分</label>{% endif %}
+    <div><label for="decision">调整、退回或关闭的原因</label><textarea id="decision" name="reason" rows="3" maxlength="1000"></textarea></div>
+    <div class="actions"><button class="button primary" name="action" value="approve">通过</button>{% if not item.activity_id %}<button class="button secondary" name="action" value="return">退回修改</button>{% endif %}<button class="button secondary" name="action" value="close">关闭</button><button class="plain" name="action" value="release">撤回认领</button></div>
+  {% elif not item.assigned_id %}<button class="button primary" name="action" value="claim">认领记录</button>{% else %}<p>当前由其他管理员处理。</p>{% endif %}
+  {% if user.role == 'manager' %}<div><label for="assignee">分配给管理员学号</label><input id="assignee" name="assignee" maxlength="30"><button class="button secondary small" name="action" value="assign">分配</button></div>{% endif %}
+{% elif item.state == 'recompute' and user.role == 'manager' %}<div><label for="why">重算原因</label><textarea id="why" name="reason" rows="3" maxlength="1000" required></textarea></div><div class="actions"><button class="button primary" name="action" value="confirm">确认重算</button>{% if item.representative %}<button class="button secondary" name="action" value="replace">替换指定场次并确认</button>{% endif %}</div>
+{% else %}<p>该记录当前无需审核。</p>{% endif %}
+</form></section>
+{% endif %}
+{% endblock %}

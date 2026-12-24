@@ -1,0 +1,26 @@
+{% extends "ledger/base.html" %}{% block page_title %}完整规则{% endblock %}{% block content %}
+<header class="section-head"><h1>完整规则</h1><p>学习参与、积分核算和小组评分</p></header>
+<nav class="tabs" aria-label="规则目录"><a href="#points">个人积分</a><a href="#group">小组评分</a><a href="#review">审核更正</a><a href="#award">评优</a><a href="#history">规则版本</a></nav>
+<section class="panel prose" id="points"><h2>个人积分</h2>
+<p>每学期 A、B、C 分项上限为 120、60、20 分，合计 200 分。学年积分为两个学期核定积分之和。下表为第四版初始配置，后续变更按照活动完成日期适用已发布版本。</p>
+<div class="table-wrap"><table><thead><tr><th>任务</th><th>基础分</th><th>额度或条件</th></tr></thead><tbody>
+<tr><td>A · 学习打卡、个人自习、英语</td><td>1 分 / 次</td><td>共享每天 1 次、每周 3 次。自习 50 至 100 分钟</td></tr>
+<tr><td>A · 小组共学</td><td>3 分 / 次</td><td>每周 2 次。至少 2 人，50 至 100 分钟</td></tr>
+<tr><td>A · 重点项目</td><td>6 分 / 场</td><td>按合格签到，累计受 A 类上限约束</td></tr>
+<tr><td>A · 笔记或资料</td><td>5 分 / 件</td><td>每学期 2 件</td></tr>
+<tr><td>A · 专项升级</td><td>净增 1 分</td><td>关联原记录，每月最多新增 2 分，每学期最多 8 分</td></tr>
+<tr><td>B · 答疑、分享、值守、活动服务</td><td>2 分 / 小时</td><td>同场有效时长按半小时向下取整，每周最多 4 分</td></tr>
+<tr><td>B · 采用的独立资源</td><td>3 分 / 件</td><td>每学期 5 件</td></tr>
+<tr><td>B · 组长工作</td><td>2 分 / 月</td><td>两类组长工作共享限额，每学期 8 分</td></tr>
+<tr><td>C · 自律运动</td><td>1 分 / 次</td><td>每周最多 1 分，每学期 8 分</td></tr>
+<tr><td>C · 一般书院活动</td><td>2 分 / 场</td><td>每月最多 4 分</td></tr>
+<tr><td>C · 彩蛋任务</td><td>1 分 / 次</td><td>每学期最多 2 分</td></tr>
+</tbody></table></div><p>先按完成日期和时间排序，再按场次编号和记录顺序分配额度，原记录先于所关联的升级。达到额度后，核验合格的学习活动仍计有效学习日。同一成果只能选一个符合条件的主条目。</p></section>
+<section class="panel prose" id="group"><h2>小组月度评分</h2><p>正式参与者每学期有一个主学习小组，通常为 4 至 8 人，所有小组成立由超级管理员审核。申请换组由两组组长按顺序确认，人数例外须超管批准。</p>
+<p><strong>S = 40R + 30W + 20L + 10F。</strong> R 按有效在组教学日加权计算指定共学的实际参与。若共学符合个人计分条件但出席人数不足，R 仍按实际到场计入。W 只计达到出席门槛的适用周，每周一场，须至少 2 人且达到当日有效成员的一半，时长 50–100 分钟并有成果。L 按有效在组天数计算完成学习日目标的比例，同一天只记一日。F 为当月获作者许可且审核通过的共享成果。</p>
+<p>北京时间周一至周日。跨月周归周日所在月份。个人计分及共享成果仍按各自实际日期归月。暂停期间排除有效在组天数。无有效分母的月份显示暂无可评分数据。</p></section>
+<section class="panel prose" id="review"><h2>审核与纠错</h2><p>日常打卡和共学一人审核。重点活动、B 类贡献、笔记和专项升级一般由不同人员初审与复核。普通管理员录入的统一签到需另一位管理员审核。本人及事件发生时或当前相关小组的集体记录须回避。</p>
+<p>补交从活动实际日期核算。补交改变已入账记录时，由无利益冲突的超级管理员确认重算。已入账更正及学期锁定均保留操作历史。</p></section>
+<section class="panel prose" id="award"><h2>评优说明</h2><p>优秀学习小组的建议条件包括至少运行 2 个完整计分月、平均参与率 R 不低于 60%。奖项、权重、名额、金额和公示安排以书院正式发布的确认版本为准。</p></section>
+<section class="panel" id="history"><h2>已发布版本</h2>{% for item in policies %}<details><summary>{{ item.label }} · {{ item.effective }}</summary><p>{{ item.note|linebreaksbr }}</p>{% if item.parameters %}<dl>{% for key, value in item.parameters.items %}<dt>{{ key }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% endif %}</details>{% endfor %}</section>
+{% endblock %}

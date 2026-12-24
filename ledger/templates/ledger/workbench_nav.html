@@ -1,0 +1,10 @@
+<nav class="tabs" aria-label="管理工作台">
+  {% with page=request.resolver_match.url_name %}
+  {% if user.role == 'manager' %}<a href="{% url 'management' %}" {% if page == 'management' %}aria-current="page"{% endif %}>超级管理</a>{% endif %}
+  <a href="{% url 'review' %}" {% if page == 'review' %}aria-current="page"{% endif %}>申报与更正</a>
+  <a href="{% url 'identities' %}" {% if page == 'identities' %}aria-current="page"{% endif %}>身份核验</a>
+  <a href="{% url 'group_admin' %}" {% if page == 'group_admin' %}aria-current="page"{% endif %}>小组与月报</a>
+  <a href="{% url 'invitations' %}" {% if page == 'invitations' %}aria-current="page"{% endif %}>注册邀请</a>
+  <a href="{% url 'roles' %}" {% if page == 'roles' %}aria-current="page"{% endif %}>账号权限</a>
+  {% endwith %}
+</nav>

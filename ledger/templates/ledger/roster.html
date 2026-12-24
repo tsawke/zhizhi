@@ -1,0 +1,5 @@
+{% extends "ledger/base.html" %}{% block page_title %}导入核验名单{% endblock %}{% block content %}
+<header class="section-head"><a class="back" href="{% url 'management' %}">超级管理</a><h1>导入核验名单</h1><p>名单用于人工核验。每次最多 200 条。</p></header>
+<section class="panel form-panel"><form class="fields" method="post" enctype="multipart/form-data">{% csrf_token %}<label for="upload">选择 XLSX</label><input id="upload" type="file" name="file" accept=".xlsx" required><p class="muted">首行为学号、姓名、年级、角色、专业。学号列须使用文本格式，专业列可以省略。</p><button class="button secondary" name="action" value="preview">预览</button></form></section>
+{% if rows %}<section class="panel"><h2>预览 {{ rows|length }} 条</h2><div class="table-wrap"><table><thead><tr><th>学号</th><th>姓名</th><th>年级</th><th>专业</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.identifier }}</td><td>{{ row.name }}</td><td>{{ row.grade }}</td><td>{{ row.major }}</td></tr>{% endfor %}</tbody></table></div><form method="post">{% csrf_token %}<button class="button primary" name="action" value="commit">确认写入</button></form></section>{% endif %}
+{% endblock %}

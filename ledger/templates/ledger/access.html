@@ -1,0 +1,14 @@
+{% extends "ledger/base.html" %}{% block content %}
+<div class="single-panel">
+<a class="back" href="{% url 'signin' %}">返回登录</a>
+<h1>{{ title }}</h1>
+{% if received %}<p>申请已收到。请保存编号，并通过核验人确认的渠道领取一次性凭证。</p>
+<p class="reference">{{ reference }}</p><a class="button secondary" href="{% url 'access_status' %}">查询处理进度</a>
+{% elif form %}
+<p class="muted">凭证由核验人通过已核验的渠道交付。请妥善保管。</p>
+{% if error %}<p role="alert" class="form-error">{{ error }}</p>{% endif %}
+<form method="post" class="fields">{% csrf_token %}{{ form.as_div }}<button class="button primary">{{ button|default:"提交核验" }}</button></form>
+<a href="{% url 'access_status' %}">查询申请进度</a>
+{% else %}<p>{{ error|default:"首次注册，请打开管理员发来的完整注册链接。还没收到链接，请联系管理员。" }}</p>{% endif %}
+{% if received or form %}<p class="auth-links"><a href="{% url 'activate' %}">使用一次性凭证</a></p>{% endif %}
+</div>{% endblock %}

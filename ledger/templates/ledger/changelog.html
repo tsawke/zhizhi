@@ -1,0 +1,19 @@
+{% extends "ledger/base.html" %}
+{% block page_title %}版本日志{% endblock %}
+{% block content %}
+<header class="section-head">
+  <h1>版本日志</h1>
+  <p>当前版本 {{ releases.0.0 }}</p>
+</header>
+<section class="panel" aria-label="版本记录">
+  {% for version, released_on, summary in releases %}
+  <article class="release-entry">
+    <header class="release-meta">
+      <h2>{{ version }}</h2>
+      <time datetime="{{ released_on|date:'Y-m-d' }}">{{ released_on|date:"Y年n月j日" }}</time>
+    </header>
+    <p>{{ summary }}</p>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

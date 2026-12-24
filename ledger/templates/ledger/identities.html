@@ -1,0 +1,8 @@
+{% extends "ledger/base.html" %}{% block page_title %}身份核验{% endblock %}{% block content %}
+<header class="section-head"><h1>身份核验</h1><p>核对身份后签发凭证，通过已确认的渠道交付给本人。</p></header>{% include "ledger/workbench_nav.html" %}
+{% if issued %}<section class="panel focus"><h2>本次签发</h2><dl><dt>申请编号</dt><dd class="reference">{{ issued.reference }}</dd><dt>一次性凭证</dt><dd class="reference">{{ issued.token }}</dd></dl><p>有效期 24 小时。此页离开后可查看处理结果，凭证需保留本次显示的内容。</p></section>{% endif %}
+<section class="panel"><h2>待核验</h2>{% for item, hint in rows %}<details><summary>{{ item.get_kind_display }} · {{ item.name }} · {{ item.identifier }}</summary>
+<p>填报年级 {{ item.grade|default:"—" }}。{% if hint %}名单参考 {{ hint.name }} · {{ hint.grade }} · {{ hint.get_role_display }}。{% else %}名单中未找到参考记录。{% endif %}</p>
+<form method="post" class="fields">{% csrf_token %}<input type="hidden" name="item" value="{{ item.pk }}"><label class="check"><input type="checkbox" name="verified" value="yes">已通过现场或可信校方渠道核验</label>
+<div class="actions"><button class="button primary small" name="action" value="issue">签发凭证</button><button class="button secondary small" name="action" value="reject">关闭申请</button></div></form></details>
+{% empty %}<p class="muted">暂无待核验申请。</p>{% endfor %}</section>{% endblock %}
